@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffaf0">
+<meta name="description" content="阿零下班了。收藏生活补丁工具箱，找个小工具，解决今天的小麻烦。">
+<link rel="icon" href="patch.svg">
+<title>给生活打个补丁 · 阿零下班了</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#241f1c;--sun:#ffda4d;--mint:#80e1bc;--line:2px solid var(--ink)}
+body{margin:0;color:var(--ink);background:#fffaf0;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(90%,850px);margin:0 auto 50px}
+header,.brand,button,.bar,.tool,.go,.buttons,footer{display:flex;align-items:center;gap:10px}
+header,.bar,footer{justify-content:space-between}
+header{padding:24px 0}
+.brand{font-size:20px;font-weight:900;gap:7px}
+.brand img{width:40px}
+a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button,.go,.save{border:var(--line);border-radius:12px;background:white;box-shadow:0 3px var(--ink);font-weight:750;font-size:15px;padding:9px 16px;justify-content:center}
+button:active,.save:active,.tool:active{transform:translateY(2px);box-shadow:none}
+.hero,.tool,dialog{position:relative;border:var(--line);box-shadow:3px 5px var(--ink);border-radius:24px;overflow:hidden}
+.hero{background:var(--sun);padding:44px 5.5%;isolation:isolate}
+.hero img{position:absolute;right:1%;bottom:-7%;width:36%;max-height:105%;object-fit:contain;object-position:bottom;z-index:-1}
+.hero b,.serial{display:inline-block;border:var(--line);border-radius:7px;padding:2px 10px;background:#fff;font-size:14px;letter-spacing:1px;transform:rotate(-3deg)}
+h1{font-size:clamp(34px,5.3vw,53px);line-height:1.22;margin:20px 0 12px;letter-spacing:-1.5px;font-weight:1000}
+h1 span{background:linear-gradient(transparent 67%,var(--mint) 67% 94%,transparent 94%);white-space:nowrap}
+p,h2,h3{margin:0}
+.hero p{font-size:17px;font-weight:600}
+.bar{margin:42px 0 16px}
+.bar:after{content:"";flex:1;border-top:2px dashed #cfc5b1;margin-left:8px}
+h2{font-size:22px}
+.tool{background:white;padding:28px;gap:26px;transition:background .15s}
+.tool:hover{background:#fffef7}
+.art{display:grid;place-items:center;flex:none;width:158px;aspect-ratio:1;border:var(--line);border-radius:20px;background:var(--mint)}
+.art img{width:86%;transform:rotate(-7deg)}
+.serial{font-weight:800;font-size:13px;background:var(--sun);transform:none;padding:0 8px}
+h3{font-size:29px;margin:5px 0}
+.copy{flex:1}
+.copy p,footer,dialog p{color:#655d55}
+.go{background:var(--sun);font-size:17px;padding:12px 23px}
+footer{font-size:14px;margin-top:32px;justify-content:center;text-align:center}
+dialog{max-width:min(92%,360px);margin:auto;text-align:center;padding:32px 22px 26px;color:inherit;background:#fffaf0}
+dialog::backdrop{background:#251d18a6}
+dialog img{display:block;width:80%;margin:18px auto;border-radius:10px}
+.close{position:absolute;top:4px;right:4px;font-size:26px;line-height:1;background:transparent;border:0;box-shadow:none;padding:10px}
+.buttons>*{flex:1;padding:10px 6px}
+.save{background:var(--sun)}
+#fallback{width:100%;font-size:16px;margin-top:14px}
+@media(max-width:700px){
+header{padding:18px 0}.brand{font-size:17px;gap:4px}.brand img{width:34px}button{font-size:14px;gap:6px;padding:9px 12px}
+.hero{padding:25px 5.5% 23px}.hero b{font-size:12px}
+.hero img{width:46%;right:-2%;bottom:-3%}
+h1{font-size:clamp(30px,8.7vw,46px);margin:17px 0 11px}h1 span{display:block;width:max-content}
+.hero p{font-size:14px;max-width:54%}.bar{margin:31px 0 13px}h2{font-size:20px}
+.tool{padding:20px;gap:16px 15px;display:grid;grid-template-columns:28% 1fr}
+.art{width:100%;border-radius:15px}.serial{font-size:12px}h3{font-size:22px;line-height:1.3}
+.copy p{font-size:14px}.go{grid-column:1/-1;padding:10px}footer{font-size:13px;margin-top:25px}
+}
+</style>
+<main>
+<header>
+  <div class="brand"><img src="patch.svg" alt="">阿零下班了</div>
+  <button id="share"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1h6v6H1zM11 1h6v6h-6zM1 11h6v6H1zM10 11h3v3h-2v3m4-1h2v-4"/></svg>分享工具箱</button>
+</header>
+<section class="hero">
+  <img src="aling.png" alt="">
+  <b>阿零的工具箱</b>
+  <h1>给生活<span>打个补丁</span></h1>
+  <p>下班后，解决一个生活小麻烦。</p>
+</section>
+<div class="bar"><h2>全部补丁</h2></div>
+<a class="tool" href="meal.html">
+  <div class="art"><img src="meal.svg" alt=""></div>
+  <div class="copy">
+    <span class="serial">#001 · 两人用</span>
+    <h3>随便翻译器</h3>
+    <p>今晚吃什么？轮流划掉不想吃的，看看还剩哪几道。</p>
+  </div>
+  <span class="go">开始选菜</span>
+</a>
+<footer>收藏这个页面，新工具都会放在这里。</footer>
+</main>
+<dialog aria-labelledby="share-title">
+  <button class="close" aria-label="关闭">×</button>
+  <h2 id="share-title">给生活打个补丁</h2>
+  <p>扫码打开阿零的全部工具</p>
+  <img id="code" alt="生活补丁工具箱首页二维码">
+  <div class="buttons"><button id="copy" aria-live="polite">复制网址</button><a class="save" download="生活补丁-二维码.png">保存二维码</a></div>
+  <input id="fallback" hidden readonly aria-label="工具箱网址">
+</dialog>
+<script src="qrcode.js"></script>
+<script>
+function makeCode(url){
+  const qr=qrcode(0,'Q');
+  qr.addData(url,'Byte');
+  qr.make();
+  const n=qr.getModuleCount(), step=Math.ceil(1080/(n+8));
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=(n+8)*step;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#000';
+  for(let row=0;row<n;row++)for(let col=0;col<n;col++){
+    if(qr.isDark(row,col)) ctx.fillRect((col+4)*step,(row+4)*step,step,step);
+  }
+  return canvas.toDataURL('image/png');
+}
+const dialog=document.querySelector('dialog'),copyBtn=document.querySelector('#copy');
+const home=new URL('./',location.href);
+const share=document.querySelector('#share');
+if(!/^https?:$/.test(home.protocol)||['localhost','127.0.0.1','[::1]'].includes(home.hostname)){
+  share.textContent='本地预览';
+  share.disabled=true;
+}
+share.onclick=()=>{
+  copyBtn.textContent='复制网址';
+  const img=document.querySelector('#code'), save=document.querySelector('.save');
+  try{
+    if(!img.hasAttribute('src')) img.src=save.href=makeCode(home.href);
+  }catch{
+    img.style.display=save.style.display='none';
+    dialog.querySelector('p').textContent='请复制网址分享工具箱';
+  }
+  dialog.showModal();
+};
+document.querySelector('.close').onclick=()=>dialog.close();
+copyBtn.onclick=async()=>{
+  const url=home.href;
+  try{await navigator.clipboard.writeText(url);copyBtn.textContent='已复制'}
+  catch{const input=document.querySelector('#fallback');input.value=url;input.hidden=false;input.select();copyBtn.textContent='请手动复制'}
+};
+</script>
+</html>
