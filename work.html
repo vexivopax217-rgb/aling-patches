@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff9ec">
+<title>打工换算器 · 小鲸工具箱</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#241f1c;--paper:#fff9ec;--mint:#86e4c0;--sun:#ffda4d;--dim:#6b6055;--line:2px solid var(--ink)}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.48 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100%,474px);padding:20px 20px 26px;margin:auto}
+header,.row,.rate,.money,.headline,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,footer{font-size:13px;font-weight:700}
+header strong{border:var(--line);border-radius:7px;background:var(--sun);transform:rotate(-3deg);padding:4px 10px}
+a,button,input,select{color:inherit;font:inherit}
+a,button,select{cursor:pointer;touch-action:manipulation}
+a{text-underline-offset:4px;padding:8px 0}
+button{border:none;background:none;padding:0;font-size:14px;font-weight:750}
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid #0964ac;outline-offset:3px}
+[hidden]{display:none!important}
+p,h1,h2{margin:0}
+.headline{margin:15px 0 13px;justify-content:center;gap:14px}
+.headline img{width:27%;max-width:113px}
+h1{font-size:clamp(29px,8.6vw,39px);letter-spacing:-1px;font-weight:950;line-height:1.3}
+.headline p{font-size:clamp(13px,3.8vw,16px);margin-top:4px;font-weight:650}
+.rate{width:100%;padding:10px 15px;border:var(--line);border-radius:15px;background:var(--mint);margin-bottom:16px;font-size:15px}
+.rate span:last-child{font-size:13px;white-space:nowrap}
+.rate b{font-size:19px;margin:0 2px}
+.ticket,dialog{background:white;border:var(--line);border-radius:21px;box-shadow:3px 5px var(--ink);overflow:hidden}
+section{padding:17px 19px}
+.choose{appearance:none;border:none;border-radius:0;background:linear-gradient(transparent 62%,#ffe88e 62% 90%,transparent 90%);font-weight:900;padding:2px 15px 3px 0;font-size:16px;field-sizing:content}
+.picker{position:relative;display:inline-block}
+.picker:after{content:'';position:absolute;border:5px solid transparent;border-top-color:var(--ink);top:47%;right:1px;pointer-events:none}
+.chip{background:#fff5da;border:1.5px solid;border-radius:30px;font-size:13px;min-height:35px;padding:5px 12px}
+.chip[aria-pressed=true]{background:var(--sun)}
+.convert{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:9px;margin-top:10px}
+.money{padding:8px 11px;border:var(--line);font-size:20px;font-weight:800;border-radius:12px;background:#fffdf8;gap:4px;min-width:0}
+input{border:0;outline:0;min-width:0;width:100%;background:transparent;border-radius:0;font-weight:800;padding:0}
+input:focus-visible{outline:none}
+input::placeholder{font-size:15px;font-weight:500;color:#867a6d}
+.money:focus-within{box-shadow:0 0 0 3px #ffe580}
+.convert .money,.convert output{min-height:57px;font-size:24px}
+.convert output{text-align:center;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;line-height:1.25;font-weight:900;border:var(--line);border-radius:12px;background:var(--sun);padding:4px}
+.convert output.long{font-size:17px}
+.cut{position:relative;margin:0 12px;border-top:2px dashed #dacfbf}
+.cut:before,.cut:after{content:'';position:absolute;top:-11px;width:18px;height:18px;background:var(--paper);border:var(--line);border-radius:50%}
+.cut:before{left:-25px}.cut:after{right:-25px}
+h2{font-size:16px}
+.link{color:#645444;text-decoration:underline;text-underline-offset:4px;padding:7px 0;font-size:13px}
+#totalBox{margin:9px 0 4px}
+#totalBox input{font-size:22px}
+#refundToggle{padding:9px 0;text-align:left;font-size:14px}
+#refundToggle[aria-expanded=true]{width:100%;display:flex;justify-content:space-between}
+#refundToggle[aria-expanded=true]:after{content:'取消扣除';font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+#refundBox{margin-bottom:7px}
+.hint,details,footer{font-size:13px;color:var(--dim)}
+.hint{margin:5px 0 8px}
+.primary{display:block;width:100%;font-size:18px;font-weight:900;border:var(--line);border-radius:13px;background:var(--sun);box-shadow:0 3px var(--ink);margin:7px 0 4px;padding:12px 6px}
+.error{font-size:14px;font-weight:700;color:#a42c18;margin:6px 0}
+.error:empty{display:none}
+#receipt{background:#b4f2d9;padding:15px 19px 17px;text-align:center;border-top:2px dashed var(--ink)}
+#receipt h2{display:flex;align-items:center;gap:9px;justify-content:center;font-size:14px;letter-spacing:1px}
+#receipt h2:before,#receipt h2:after{content:'';height:2px;flex:auto;background:var(--ink)}
+#days{margin:4px auto 10px;line-height:1.25;min-height:58px;align-content:center;font-weight:900;font-size:23px;overflow-wrap:anywhere}
+#days strong{font-size:46px;letter-spacing:-1px}
+#days small{font-size:17px}
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:4px 0 8px}
+.stamp{position:relative;aspect-ratio:1;border:1.6px solid var(--ink);border-radius:5px;background:#ffffffab;overflow:hidden}
+.stamp i{position:absolute;inset:0;background:var(--sun);transform-origin:left;transform:scaleX(0);transition:transform .18s ease-out}
+.stamp.full:after{content:'';position:absolute;left:32%;top:12%;width:25%;height:51%;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(43deg)}
+#math{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+#legend{font-size:12px;margin-top:3px}
+details{padding:17px 2px 3px;line-height:1.75}
+summary{cursor:pointer;font-weight:700;padding:5px 0}
+details p{margin:6px 0}
+footer{margin-top:6px;font-size:12px}
+dialog{background:var(--paper);color:inherit;width:min(92%,390px);padding:21px;overflow:auto}
+dialog::backdrop{background:#241f1c94}
+dialog h2{font-size:21px}
+dialog label{font-size:15px;font-weight:750;display:block;margin-top:12px}
+dialog .money{margin-top:6px;background:#fff;font-size:18px}
+.money small{flex:none;font-size:14px}
+#close{font-size:26px;width:36px}
+.tabs{display:flex;border:var(--line);border-radius:12px;margin-top:16px;overflow:hidden}
+.tabs button{flex:1;padding:11px 0;background:#fff;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--mint)}
+#estimate{font-weight:700;margin-top:8px;font-size:14px}
+@media(max-width:370px),(max-height:725px){
+ main{padding:12px 15px 18px}.headline{margin:9px 0;gap:8px}.headline img{max-width:82px}
+ .rate{padding:7px 11px;margin-bottom:12px}section,#receipt{padding:12px 14px}
+ .convert{gap:5px;margin-top:6px}.convert .money,.convert output{font-size:21px;min-height:49px}
+ .money{padding:7px 8px}#grid{gap:3px}#days{min-height:48px}#days strong{font-size:38px}.primary{padding:10px 5px}
+}
+@media(prefers-reduced-motion:reduce){.stamp i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><strong>生活补丁 #002</strong><a href="index.html">返回小鲸工具箱</a></header>
+  <div class="headline">
+    <img src="work.svg" alt="">
+    <div><h1>打工换算器</h1><p id="subtitle">这杯奶茶，得上多久班？</p></div>
+  </div>
+  <button id="rateButton" class="rate" aria-haspopup="dialog"><span><span id="rateTitle">示例时薪约</span> <b id="hourly"></b> 元</span><span>改时薪 / 月薪 ›</span></button>
+  <div class="ticket">
+    <section>
+      <div class="row">
+        <span class="picker"><select class="choose" id="item" aria-label="消费类型">
+          <option>一杯奶茶</option><option>一杯咖啡</option><option>一份外卖</option><option>一笔购物</option><option>其他消费</option>
+        </select></span>
+        <button id="addon" class="chip" aria-pressed="false">＋ 珍珠 2 元</button>
+      </div>
+      <div class="convert">
+        <label class="money">¥<input id="price" inputmode="decimal" autocomplete="off" aria-label="单次价格（元）" maxlength="12" value="20"></label>
+        <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 9h13V4l10 8-10 8v-5H3Z" fill="#241f1c"/></svg>
+        <output for="price" id="minutes" aria-label="折合工作时间"></output>
+      </div>
+      <p role="alert" class="error" id="priceError"></p>
+    </section>
+    <div class="cut"></div>
+    <section>
+      <div class="row">
+        <h2><span class="picker"><select id="period" class="choose" aria-label="账单周期"><option>今年</option><option>本月</option><option>去年</option><option>上月</option><option>这段时间</option></select></span> 累计实付</h2>
+        <button class="link" id="sample">填入示例</button>
+      </div>
+      <label class="money" id="totalBox">¥<input id="total" inputmode="decimal" maxlength="12" autocomplete="off" aria-label="累计实付（元）" placeholder="输入账单合计，已扣退款"></label>
+      <button id="refundToggle" aria-controls="refundBox" aria-expanded="false">＋ 扣掉朋友转回的钱</button>
+      <div id="refundBox" hidden>
+        <label class="money">¥<input id="refund" inputmode="decimal" maxlength="12" autocomplete="off" aria-label="已收回的代付款（元）" placeholder="已收回的代付款"></label>
+        <p class="hint">合计里已经扣过的，就别再扣啦。</p>
+      </div>
+      <p id="error" role="alert" class="error"></p>
+      <button class="primary" id="reveal">揭晓我的打工天数 →</button>
+    </section>
+    <section id="receipt" hidden aria-live="polite" aria-atomic="true">
+      <h2 id="billTitle"></h2>
+      <div id="days"></div>
+      <div id="grid" aria-hidden="true"></div>
+      <p id="math"></p>
+      <p id="legend"></p>
+    </section>
+  </div>
+  <details>
+    <summary>怎么算的？</summary>
+    <p id="formula"></p>
+    <p>单次价格 ÷ 时薪 × 60 = 工作分钟数。累计实付减去已收回的代付款，再除以时薪和每天工时，得到工作日数。</p>
+    <p>两笔分开算。加料只改单价，不会改历史账单。按同一参考时薪估算，结果四舍五入到分钟。</p>
+  </details>
+  <footer><span>仅在本机计算 · 不保存账单</span><button class="link" id="reset">恢复初始值</button></footer>
+</main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="row"><h2 id="settingsTitle">设置参考时薪</h2><button id="close" aria-label="关闭">×</button></div>
+  <div class="tabs">
+    <button id="byHour" aria-pressed="true">直接填时薪</button>
+    <button id="byMonth" aria-pressed="false">用月薪换算</button>
+  </div>
+  <label id="hourField">每小时收入<span class="money"><input id="rate" autocomplete="off" inputmode="decimal" maxlength="12"><small>元 / 小时</small></span></label>
+  <div id="monthFields" hidden>
+    <label>当月到手收入<span class="money"><input id="salary" autocomplete="off" inputmode="decimal" maxlength="12"><small>元</small></span></label>
+    <label>当月工作天数<span class="money"><input id="workdays" autocomplete="off" inputmode="decimal" maxlength="6"><small>天</small></span></label>
+  </div>
+  <label>每天工作时长<span class="money"><input id="hours" autocomplete="off" inputmode="decimal" maxlength="5"><small>小时</small></span></label>
+  <p id="estimate" aria-live="polite"></p>
+  <p class="error" id="settingError" role="alert"></p>
+  <p class="hint">只在当前页面换算，刷新即清空个人输入。</p>
+  <button class="primary" id="apply">用这个时薪</button>
+  <button class="link" id="defaultRate">恢复示例月薪设置</button>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const presets = [
+  ['奶茶','这杯奶茶，得上多久班？','珍珠'],
+  ['咖啡','这杯咖啡，得上多久班？','浓缩'],
+  ['外卖','这份外卖，得上多久班？','煎蛋'],
+  ['购物','这次购物，得上多久班？',''],
+  ['消费','这笔消费，得上多久班？','']
+];
+const defaults = {monthly:true, example:true, hours:8, salary:7040, workdays:22};
+defaults.rate=defaults.salary/(defaults.workdays*defaults.hours);
+let config = {...defaults}, monthly=false, extra=false, last=null, timer;
+const fmt = n => n.toLocaleString('zh-CN',{maximumFractionDigits:2});
+const raw = n => String(Math.round(n*100)/100);
+const show = (id,on) => $(id).hidden = !on;
+const put = (id,s) => $(id).textContent = s;
+const preset = () => presets[$('item').selectedIndex];
+const cents = n => Math.round(n*100);
+function number(id, emptyZero=false){
+  let v = $(id).value.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/。|．/g,'.').replace(/，/g,',');
+  if(!v && emptyZero) return 0;
+  if(!/^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{0,2})?|\.\d{1,2})$/.test(v)) return NaN;
+  v=Number(v.replaceAll(',',''));
+  return v<=9999999.99 ? v : NaN;
+}
+function duration(amount){
+  // Round once, keeping the full monthly rate until the final minute.
+  const minutes = amount*60/config.rate;
+  return Math.round(minutes + Number.EPSILON*minutes);
+}
+function timeText(m, positive){
+  if(m===0 && positive) return '不足 1 分钟';
+  if(m<60) return m+' 分钟';
+  return fmt(Math.floor(m/60))+' 小时'+(m%60?' '+m%60+' 分钟':'');
+}
+function priceView(){
+  const money=number('price'), ok=Number.isFinite(money);
+  const text=ok?timeText(duration(money),money>0):'—';
+  put('minutes',text);
+  $('minutes').classList.toggle('long',text.length>6);
+  put('priceError',ok||!$('price').value?'':'请填有效价格，最多两位小数。');
+  show('addon',!!preset()[2]);
+  $('addon').disabled=!ok||(!extra&&money>9999997.99);
+  $('addon').setAttribute('aria-pressed',extra);
+  put('addon',extra?'撤掉'+preset()[2]+' −2 元':'＋ '+preset()[2]+' 2 元');
+}
+$('price').oninput=()=>{extra=false;priceView()};
+$('addon').onclick=()=>{
+  $('price').value=raw((cents(number('price'))+(extra?-200:200))/100);
+  extra=!extra;
+  priceView();
+};
+function updateRate(){
+  const c=config;
+  put('rateTitle',c.example?'示例时薪约':c.monthly?'折算时薪约':'我的时薪');
+  put('hourly',fmt(c.rate));
+  put('formula',(c.monthly?'月到手 '+fmt(c.salary)+' 元 ÷ '+c.workdays+' 天 ÷ '+c.hours+' 小时，':'')+
+    '参考时薪'+(c.monthly?'约':'')+fmt(c.rate)+' 元，每个工作日按 '+c.hours+' 小时算。');
+  priceView();
+}
+function readSetting(){
+  const hours=number('hours'), salary=number('salary'), workdays=number('workdays');
+  if(monthly && !(salary>0)) return '请填大于 0 的月收入，最多两位小数。';
+  if(monthly && !(workdays>=1&&workdays<=31)) return '每月工作天数须在 1 到 31 天之间。';
+  if(!(hours>=1&&hours<=24&&hours*4===Math.round(hours*4))) return '每天工时填 1 到 24 小时，以 0.25 小时为单位。';
+  const rate=monthly?salary/(workdays*hours):number('rate');
+  if(!(rate>=0.01)) return '时薪至少为 0.01 元，输入最多两位小数。';
+  return {monthly,example:false,hours,rate,salary:monthly?salary:config.salary,workdays:monthly?workdays:config.workdays};
+}
+function estimate(){
+  const c=readSetting();
+  put('settingError','');
+  put('estimate',typeof c==='string'?'':'约 '+fmt(c.rate)+' 元 / 小时 · '+fmt(c.rate*c.hours)+' 元 / 天');
+}
+function chooseMode(value){
+  monthly=value;
+  show('hourField',!monthly);show('monthFields',monthly);
+  $('byHour').setAttribute('aria-pressed',!monthly);
+  $('byMonth').setAttribute('aria-pressed',monthly);
+  estimate();
+}
+$('rateButton').onclick=()=>{
+  for(const key of ['rate','hours','salary','workdays']) $(key).value=raw(config[key]);
+  chooseMode(config.monthly);
+  $('settings').showModal();
+};
+$('byHour').onclick=()=>chooseMode(false);
+$('byMonth').onclick=()=>chooseMode(true);
+$('settings').oninput=estimate;
+$('close').onclick=()=>$('settings').close();
+function applyRate(c){
+  config=c;
+  $('settings').close();
+  updateRate();
+  if(last){
+    const pending=!$('reveal').hidden;
+    draw(last.total,last.refund,false);
+    if(pending) refundChanged();
+  }
+}
+$('apply').onclick=()=>{
+  const c=readSetting();
+  if(typeof c==='string') put('settingError',c);
+  else applyRate(c);
+};
+$('defaultRate').onclick=()=>applyRate({...defaults});
+$('settings').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT') $('apply').click()};
+
+const stamps=Array.from({length:10},()=>{
+  const el=document.createElement('span');
+  el.className='stamp';
+  el.append(document.createElement('i'));
+  $('grid').append(el);
+  return el;
+});
+function paint(i,fraction){
+  stamps[i].firstChild.style.transform='scaleX('+fraction+')';
+  stamps[i].classList.toggle('full',fraction===1);
+}
+function clearBill(){
+  clearTimeout(timer);last=null;
+  show('receipt',false);show('reveal',true);
+  put('error','');put('reveal','揭晓我的打工天数 →');
+  stamps.forEach((_,i)=>paint(i,0));
+}
+function draw(total,refund,animate){
+  clearTimeout(timer);
+  const net=(total-refund)/100, minutes=duration(net);
+  const dayMinutes=config.hours*60;
+  const days=Math.floor(minutes/dayMinutes), rem=minutes%dayMinutes;
+  const step=Math.max(1,Math.ceil(minutes/(10*dayMinutes)));
+  const amount=minutes/(step*dayMinutes);
+  const start=last&&last.step===step?last.amount:0;
+  last={total,refund,step,amount};
+  const ticks=[];
+  stamps.forEach((_,i)=>{
+    const part=n=>Math.max(0,Math.min(1,n-i));
+    paint(i,part(start));
+    if(part(amount)!==part(start)) ticks.push(()=>paint(i,part(amount)));
+  });
+  if(amount<start) ticks.reverse();
+  show('receipt',true);show('reveal',false);
+  put('billTitle',$('period').value+' · '+preset()[0]+'考勤单');
+  const math=(refund?'¥'+fmt(total/100)+' − ¥'+fmt(refund/100)+' = ':'净支出 ')+'¥'+fmt(net);
+  put('math',math);
+  put('legend','每格 '+step+' 个工作日 · 每天 '+config.hours+' 小时');
+  const finish=()=>{
+    if(days) put('math',math+' · '+timeText(minutes,net>0));
+    $('days').replaceChildren();
+    if(!days) return put('days',timeText(minutes,net>0));
+    const big=document.createElement('strong'), rest=document.createElement('small');
+    big.textContent=fmt(days);
+    rest.textContent=rem?' 零 '+timeText(rem,true):'';
+    $('days').append('约 ',big,' 个工作日',rest);
+  };
+  if(!animate||!ticks.length||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    ticks.forEach(t=>t());finish();
+  }else{
+    put('days',amount<start?'正在扣回…':'打卡中…');
+    const run=()=>{
+      if(!ticks.length) return finish();
+      ticks.shift()();
+      timer=setTimeout(run,amount<start?215:120);
+    };
+    timer=setTimeout(run,80);
+  }
+  if(animate) $('receipt').scrollIntoView({block:'nearest'});
+}
+function calculate(){
+  const total=cents(number('total')), refund=cents(number('refund',true));
+  let error='';
+  if(!Number.isFinite(total)) error='请填写累计实付，最多两位小数。';
+  else if(!Number.isFinite(refund)) error='代付款请填非负金额，最多两位小数。';
+  else if(refund>total) error='转回的钱超过了累计实付，请核对一下。';
+  put('error',error);
+  if(!error){
+    if(document.activeElement) document.activeElement.blur();
+    draw(total,refund,true);
+  }
+}
+function refundOpen(open){
+  show('refundBox',open);
+  $('refundToggle').setAttribute('aria-expanded',open);
+  put('refundToggle',open?'已收回的代付款':'＋ 扣掉朋友转回的钱');
+}
+function refundChanged(){
+  put('error','');
+  if(last){
+    put('billTitle','上次结果 · 等待重新换算');
+    put('reveal','重新换算 →');show('reveal',true);
+  }
+}
+$('refundToggle').onclick=()=>{
+  const open=$('refundBox').hidden;
+  refundOpen(open);
+  if(open) $('refund').focus();
+  else{
+    $('refund').value='';put('error','');
+    if(last) calculate();
+  }
+};
+$('refund').oninput=refundChanged;
+$('total').oninput=()=>{clearBill();put('sample','填入示例')};
+$('reveal').onclick=calculate;
+for(const id of ['total','refund']) $(id).onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();calculate()}
+};
+$('sample').onclick=()=>{
+  clearBill();$('total').value='2560';$('refund').value='';
+  refundOpen(false);put('sample','示例 ¥2,560');
+};
+function freshBill(){
+  clearBill();$('total').value='';$('refund').value='';refundOpen(false);put('sample','填入示例');
+}
+$('period').onchange=freshBill;
+$('item').onchange=()=>{
+  if(extra) $('price').value=raw((cents(number('price'))-200)/100);
+  extra=false;priceView();freshBill();put('subtitle',preset()[1]);
+};
+function reset(){
+  config={...defaults};extra=false;
+  for(const key of ['rate','hours','salary','workdays']) $(key).value='';
+  put('estimate','');put('settingError','');
+  $('item').selectedIndex=0;$('period').selectedIndex=0;
+  $('price').value='20';put('subtitle',preset()[1]);
+  freshBill();updateRate();
+  window.scrollTo(0,0);
+}
+$('reset').onclick=reset;
+reset();
+</script>
+</body>
+</html>

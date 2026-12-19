@@ -35,6 +35,9 @@ p,h2,h3{margin:0}
 h2{font-size:22px}
 .tool{background:white;padding:28px;gap:26px;transition:background .15s}
 .tool:hover{background:#fffef7}
+.tool+.tool{margin-top:20px}
+.clock-art{background:#ffdf79}
+.clock-art img{width:85%;transform:none}
 .art{display:grid;place-items:center;flex:none;width:158px;aspect-ratio:1;border:var(--line);border-radius:20px;background:var(--mint)}
 .art img{width:86%;transform:rotate(-7deg)}
 .serial{font-weight:800;font-size:13px;background:var(--sun);transform:none;padding:0 8px}
@@ -73,6 +76,15 @@ h1{font-size:clamp(30px,8.7vw,46px);margin:17px 0 11px}h1 span{display:block;wid
   <p>用 AI 解决 <span>100 个生活小麻烦。</span></p>
 </section>
 <div class="bar"><h2>全部补丁</h2></div>
+<a class="tool" href="work.html">
+  <div class="art clock-art"><img src="work.svg" alt=""></div>
+  <div class="copy">
+    <span class="serial">#002 · 一个人用</span>
+    <h3>打工换算器</h3>
+    <p>一杯奶茶要上多久班？算算今年给奶茶店打了几天工。</p>
+  </div>
+  <span class="go">算算看</span>
+</a>
 <a class="tool" href="meal.html">
   <div class="art"><img src="meal.svg" alt=""></div>
   <div class="copy">
